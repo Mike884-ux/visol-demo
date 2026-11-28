@@ -581,7 +581,52 @@ a { color: inherit; }
   box-shadow: var(--edge);
 }
 .scheme__pin { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -90%); }
-.info__map .btn { margin-top: var(--s2); }
+
+/* Карта OpenStreetMap поверх схемы. Тёмная под сайт фильтром; неподвижная (pointer-events: none),
+   чтобы палец и колесо листали страницу, а не карту. Для навигации кнопки 2ГИС под картой */
+.map {
+  position: relative; aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden;
+  background: var(--bg); box-shadow: var(--edge); margin-bottom: var(--s2);
+}
+.map .scheme { position: absolute; inset: 0; margin: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.map__iframe {
+  /* на 48 px шире рамки: кнопки масштаба и подпись OSM уходят за обрез (карта неподвижна, кнопки бы не работали);
+     центр не сдвигается, указание авторов OSM стоит под картой */
+  position: absolute; top: -48px; left: -48px; width: calc(100% + 96px); height: calc(100% + 96px); border: 0; display: block;
+  filter: invert(.92) hue-rotate(180deg) saturate(.55) brightness(.92) contrast(.92);
+  opacity: 0; transition: opacity var(--t-slow) var(--ease); pointer-events: none;
+}
+.map::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 0 56px rgba(10,8,8,.65);
+}
+.map__vf { inset: 12px; z-index: 3; opacity: 0; transition: opacity var(--t-slow) var(--ease); }
+.map__pin {
+  position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transform: translate(-50%, calc(-100% + 9px)); opacity: 0; transition: opacity var(--t-slow) var(--ease);
+}
+.map__label {
+  background: var(--accent); color: #FFFFFF; border-radius: var(--r-tag); padding: 3px 8px;
+  font: 600 14px/1.1 var(--font-head); letter-spacing: 0; box-shadow: 0 2px 8px rgba(0,0,0,.45);
+}
+.map__dot { position: relative; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px #FFFFFF, 0 2px 8px rgba(0,0,0,.5); }
+.map__dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent);
+  animation: map-pulse 2s var(--ease) infinite;
+}
+@keyframes map-pulse { from { transform: scale(1); opacity: .7; } to { transform: scale(3.2); opacity: 0; } }
+.map.is-loaded .map__iframe, .map.is-loaded .map__vf, .map.is-loaded .map__pin { opacity: 1; }
+.map__cap { margin: 0 0 4px; }
+.map__credit { margin: 0 0 var(--s2); color: var(--muted); }
+.map__credit-link { color: var(--muted); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.map__credit-link:hover { color: var(--text); }
+.map__credit, .info__map.has-map .map__note { display: none; }
+.info__map.has-map .map__credit { display: block; }
+.map__btns { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.map__btns .btn { flex: 1 1 200px; white-space: nowrap; }
+@media (min-width: 1024px) { .map { aspect-ratio: 16 / 10; } }
+@media (prefers-reduced-motion: reduce) { .map__dot::after { animation: none; opacity: 0; } }
 @media (min-width: 600px) { .info__grid { grid-template-columns: 1fr 1fr; align-items: start; } }
 @media (min-width: 1024px) { .info { padding-block: var(--s12); } .info__grid { gap: var(--s6); } }
 

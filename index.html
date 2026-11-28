@@ -633,11 +633,21 @@
         </ul>
       </div>
       <div class="info__map">
-        <div class="scheme" role="img" aria-label="Схема: метка кафе среди условных улиц. Это не карта">
-          <svg class="scheme__pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z" fill="#C8102E"/><circle cx="12" cy="10" r="2.6" fill="#F5EFE6"/></svg>
+        <!-- Карта OpenStreetMap: iframe вставляет main.js поверх схемы. Без JS или пока карта не загрузилась, видна схема -->
+        <div class="map" id="map" data-map-src="https://www.openstreetmap.org/export/embed.html?bbox=68.79059%2C38.569207%2C68.80259%2C38.577207&amp;layer=mapnik&amp;marker=38.573207%2C68.79659">
+          <div class="scheme" role="img" aria-label="Схема: метка кафе среди условных улиц. Это не карта">
+            <svg class="scheme__pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z" fill="#C8102E"/><circle cx="12" cy="10" r="2.6" fill="#F5EFE6"/></svg>
+          </div>
+          <div class="map__pin" aria-hidden="true"><span class="map__label">ВИСОЛ</span><span class="map__dot"></span></div>
+          <div class="viewfinder map__vf" aria-hidden="true"><span class="vf vf--tl"></span><span class="vf vf--tr"></span><span class="vf vf--bl"></span><span class="vf vf--br"></span></div>
         </div>
-        <p class="small muted">Схема, не карта. Точная карта в 2ГИС.</p>
-        <a class="btn btn--ghost btn--wide-sm" href="https://2gis.tj/dushanbe/firm/70000001101912503" target="_blank" rel="noopener"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут в 2ГИС</a>
+        <p class="small muted map__note">Схема, не карта. Точная карта в 2ГИС.</p>
+        <p class="map__cap">Улица Пулоди, 18/15 (номер дома уточнить)</p>
+        <p class="small map__credit"><a class="map__credit-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© участники OpenStreetMap</a></p>
+        <div class="map__btns">
+          <a class="btn btn--ghost" href="https://2gis.tj/dushanbe/firm/70000001101912503" target="_blank" rel="noopener">Открыть в 2ГИС</a>
+          <a class="btn btn--ghost" href="https://2gis.tj/dushanbe/firm/70000001101912503" target="_blank" rel="noopener"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</a>
+        </div>
       </div>
     </div>
   </section>

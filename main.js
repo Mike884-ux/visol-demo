@@ -340,4 +340,22 @@
     });
     renderGuests();
   }
+
+  /* Карта OpenStreetMap: iframe поверх схемы. Видна после загрузки; без JS остаётся схема */
+  var map = document.getElementById('map');
+  if (map && map.getAttribute('data-map-src')) {
+    var fr = document.createElement('iframe');
+    fr.className = 'map__iframe';
+    fr.title = 'Карта: кафе Висол, улица Пулоди';
+    fr.setAttribute('loading', 'lazy');
+    fr.setAttribute('referrerpolicy', 'no-referrer');
+    fr.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    fr.setAttribute('tabindex', '-1');
+    fr.addEventListener('load', function () {
+      map.classList.add('is-loaded');
+      map.parentElement.classList.add('has-map');
+    });
+    fr.src = map.getAttribute('data-map-src');
+    map.insertBefore(fr, map.querySelector('.map__pin'));
+  }
 })();
