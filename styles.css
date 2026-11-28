@@ -655,7 +655,10 @@ a { color: inherit; }
 }
 
 /* 11. Подвал */
-.footer { border-top: 1px solid var(--line); background: var(--bg); padding: var(--s6) 0 calc(88px + env(safe-area-inset-bottom)); }
+.footer { border-top: 1px solid var(--line); background: var(--bg); padding: var(--s6) 0; }
+/* Телефон и планшет: место под нижнюю липкую полосу (64 + линия + запас 7) и безопасную зону iPhone,
+   чтобы конец меню, карта и подвал не прятались под полосой */
+@media (max-width: 1023px) { body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } }
 .footer__grid { display: grid; gap: var(--s3); }
 .footer p { margin-bottom: var(--s1); }
 .footer__link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
