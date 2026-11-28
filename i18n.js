@@ -138,7 +138,18 @@
     }
   }
 
+  // Для других скриптов: текущий язык и перевод строки (текст сообщения в WhatsApp и т. п.)
+  window.visolI18n = {
+    lang: function () { return lang; },
+    t: function (s) {
+      if (lang !== 'tj' || !dict) return s;
+      var v = lookup(norm(s));
+      return v == null ? s : v;
+    }
+  };
+
   function render(l) {
+    try { document.dispatchEvent(new CustomEvent('visol:lang', { detail: { lang: l } })); } catch (e) { /* старый браузер */ }
     document.documentElement.lang = l === 'tj' ? 'tg' : 'ru';
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false');

@@ -4,6 +4,9 @@
   'use strict';
 
   var desktop = window.matchMedia('(min-width: 1024px)');
+  var WA_URL = 'https://wa.me/992934064848';
+  // перевод строки на язык сайта (i18n.js); без него строка остаётся русской
+  function tr(s) { return window.visolI18n ? window.visolI18n.t(s) : s; }
 
   /* Шапка: фон после 64 px прокрутки */
   var header = document.querySelector('.header');
@@ -300,11 +303,36 @@
         if (r[2]) dd.setAttribute('translate', 'no');
         dl.appendChild(dt); dl.appendChild(dd);
       });
+      // Сообщение для WhatsApp гостя на языке сайта. Сайт сам ничего не отправляет и не сохраняет
+      var lines = [tr('Здравствуйте! Хочу забронировать столик в Висол.')];
+      rows.forEach(function (r) {
+        var val = r[2] ? r[1] : tr(r[1]);
+        lines.push(tr(r[0]) + ': ' + val);
+      });
+      var url = WA_URL + '?text=' + encodeURIComponent(lines.join('\n'));
+      var waBtn = document.getElementById('book-wa');
+      waBtn.href = url;
+
       form.hidden = true;
       done.hidden = false;
       book.querySelector('.book__panel').scrollTop = 0;
+
+      var opened = openWa(url);
+      document.getElementById('book-blocked').hidden = opened;
+      waBtn.querySelector('[data-wa-again]').hidden = !opened;
+      waBtn.querySelector('[data-wa-first]').hidden = opened;
       document.getElementById('book-done-title').focus();
     });
+
+    // Новая вкладка без доступа к нашей странице (opener = null). Если браузер заблокировал окно, вернёт false
+    function openWa(url) {
+      var w = null;
+      try { w = window.open('', '_blank'); } catch (err) { w = null; }
+      if (!w) return false;
+      try { w.opener = null; } catch (err) { /* нет доступа */ }
+      w.location.href = url;
+      return true;
+    }
 
     function resetBook() {
       form.reset();
@@ -340,6 +368,15 @@
     });
     renderGuests();
   }
+
+  /* Ссылки wa.me с готовым текстом ([data-wa-text]): текст на языке сайта, обновляется при переключении RU/TJ */
+  function updateWaLinks() {
+    document.querySelectorAll('[data-wa-text]').forEach(function (a) {
+      a.href = WA_URL + '?text=' + encodeURIComponent(tr(a.getAttribute('data-wa-text')));
+    });
+  }
+  document.addEventListener('visol:lang', updateWaLinks);
+  updateWaLinks();
 
   /* Карта OpenStreetMap: iframe поверх схемы. Видна после загрузки; без JS остаётся схема */
   var map = document.getElementById('map');

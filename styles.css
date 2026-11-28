@@ -680,8 +680,12 @@ a { color: inherit; }
 }
 .bar.is-shown { transform: translateY(0); visibility: visible; transition: transform var(--t-base) var(--ease); }
 .bar__book { flex: 1; min-width: 0; padding-inline: 12px; }
-.bar__route { flex: none; width: 112px; padding-inline: 8px; }
-.bar__route .i { width: 20px; height: 20px; }
+.bar__wa { flex: none; padding-inline: 12px; }
+.bar .btn { white-space: nowrap; }
+/* до 400 px рядом с «WhatsApp» помещается только «Забронировать» (на TJ всегда целиком «Мизро банд кунед») */
+@media (max-width: 399px) { .bar .hide-xs { display: none; } }
+.bar__wa .i { width: 20px; height: 20px; }
+.book__blocked { color: var(--text); font-weight: 600; }
 @media (min-width: 1024px) { .bar { display: none; } }
 
 /* Переключатель языка RU / TJ (без JS скрыт). Выбранный: фон, рамка и жирный, не только цвет */
@@ -694,7 +698,16 @@ a { color: inherit; }
 .lang__btn:hover { color: var(--text); }
 .lang__btn[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--muted); }
 .header__lang { margin-right: 4px; }
-@media (max-width: 359px) { .header__lang { display: none !important; } }
+/* кнопки шапки не сжимаются меньше 44 px */
+.header__actions > * { flex-shrink: 0; }
+/* компьютер: значок WhatsApp рядом с номером телефона, кнопка брони последней */
+@media (min-width: 1024px) {
+  .header__lang { order: 0; } .header__phone { order: 1; } .header__wa { order: 2; } .header__book { order: 3; }
+}
+/* 1024-1199: вторая строка логотипа не помещается рядом с меню и кнопками */
+@media (min-width: 1024px) and (max-width: 1199px) { .logo__sub { display: none; } }
+/* до 400 px в шапке не хватает места рядом с WhatsApp, трубкой и меню: язык переключается в мобильном меню */
+@media (max-width: 399px) { .header__lang { display: none !important; } }
 .sheet__lang .lang__btn { min-height: 44px; min-width: 56px; font-size: 16px; }
 
 /* Окно брони (демо: заявка не отправляется). Телефон: лист снизу на всю ширину; от 600: окно по центру */
