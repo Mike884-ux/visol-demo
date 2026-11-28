@@ -1,0 +1,172 @@
+/* Висол, демо. Движение (design.md, раздел 8). Только transform и opacity.
+   Почти всё включается классами из animations.js: .is-live (движение разрешено), .is-run (блок на экране, не на паузе).
+   Без animations.js страница статична. Отключить движение полностью: убрать animations.js и этот файл из index.html. */
+
+/* ---------- Первый экран: появление при загрузке (8.2), работает без JS-движка ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__line { animation: rise 500ms var(--ease) both; }
+  .js .hero__line:nth-child(2) { animation-delay: 80ms; }
+  .js .hero__lead, .js .hero__actions, .js .hero__rating { animation: fade 300ms var(--ease) 420ms both; }
+  /* уголки видоискателя «наводят фокус»: съезжаются к рамке */
+  .js .scene--hero .vf { animation: vf-in 700ms var(--ease) 250ms both; }
+  .js .scene--hero .vf--tl { --vx: -14px; --vy: -14px; }
+  .js .scene--hero .vf--tr { --vx: 14px; --vy: -14px; }
+  .js .scene--hero .vf--bl { --vx: -14px; --vy: 14px; }
+  .js .scene--hero .vf--br { --vx: 14px; --vy: 14px; }
+  .js .scene--hero .vf__cap { animation: fade 400ms var(--ease) 700ms both; }
+}
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vf-in { from { opacity: 0; transform: translate3d(var(--vx), var(--vy), 0); } to { opacity: 1; transform: none; } }
+
+/* ---------- Огонь (8.1) ---------- */
+.scene.is-live .fire { transition: transform 600ms var(--ease); will-change: transform; }
+.scene.is-live .fire__layer {
+  will-change: transform, opacity;
+  animation: breath var(--d, 2.4s) ease-in-out var(--dl, 0s) infinite alternate;
+  animation-play-state: paused;
+}
+.scene.is-live .fire__layer--1 { --d: 1.8s; --dl: -.4s; }
+.scene.is-live .fire__layer--2 { --d: 2.6s; --dl: -1.3s; }
+.scene.is-live .fire__layer--3 { --d: 2.2s; --dl: -.9s; }
+.scene.is-live .fire__layer--4 { --d: 3.2s; --dl: -2.1s; }
+.scene.is-live .fire__tongue {
+  will-change: transform, opacity;
+  animation: tongue var(--d) cubic-bezier(.3,.1,.5,1) var(--dl) infinite;
+  animation-play-state: paused;
+}
+.scene.is-live .smoke span {
+  will-change: transform, opacity;
+  animation: smoke var(--d) linear var(--dl) infinite;
+  animation-play-state: paused;
+}
+.scene.is-run .fire__layer, .scene.is-run .fire__tongue, .scene.is-run .smoke span { animation-play-state: running; }
+
+@keyframes breath {
+  from { transform: scaleY(.92); opacity: .7; }
+  to { transform: scaleY(1.08); opacity: 1; }
+}
+@keyframes tongue {
+  0% { transform: translate3d(0, 15%, 0) scale(.7, .45); opacity: 0; }
+  25% { opacity: .95; }
+  100% { transform: translate3d(var(--dx), -50%, 0) scale(.25, 1.1); opacity: 0; }
+}
+@keyframes smoke {
+  0% { transform: translate3d(0, 10%, 0) scale(.6); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate3d(var(--dx), -80%, 0) scale(1.5); opacity: 0; }
+}
+
+/* Телефон: 2 слоя пламени, 3 язычка, 2 облака дыма, без размытия всего огня (оно дорогое на каждом кадре) */
+@media (max-width: 1023px) {
+  .scene.is-live .fire { filter: none; }
+  .scene.is-live .fire__layer--3, .scene.is-live .fire__layer--4,
+  .scene.is-live .fire__tongue:nth-of-type(n+8), .scene.is-live .smoke span:nth-child(3) { display: none; }
+  /* без размытия градиенты мягче сами по себе, ядро жара во втором слое */
+  .scene.is-live .fire__layer--1 { background: radial-gradient(75% 55% at 50% 100%, var(--fire-1), rgba(200,16,46,.5) 40%, rgba(200,16,46,.12) 65%, transparent 80%); }
+  .scene.is-live .fire__layer--2 { background: radial-gradient(45% 70% at 50% 100%, #FFE2A8, var(--fire-3) 18%, rgba(255,122,26,.7) 40%, rgba(255,122,26,.15) 65%, transparent 80%); }
+  .scene.is-live .fire__tongue { background: radial-gradient(50% 50% at 50% 62%, rgba(255,226,168,.9), rgba(255,182,72,.7) 25%, rgba(255,122,26,.35) 50%, transparent 75%); }
+}
+
+/* Компьютер: язычки каплей, кверху уже; общее размытие огня делает края мягкими */
+@media (min-width: 1024px) {
+  .scene.is-live .fire__tongue {
+    width: 12%; height: 62%; bottom: 6%;
+    border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%;
+    background: linear-gradient(to top, rgba(255,226,168,.95), rgba(255,182,72,.85) 28%, rgba(255,122,26,.45) 62%, rgba(255,122,26,0));
+  }
+}
+
+/* Пауза огня: значок меняется с «пауза» на «играть» */
+.fire-toggle .i-play { display: none; }
+.fire-toggle[aria-pressed="true"] .i-pause { display: none; }
+.fire-toggle[aria-pressed="true"] .i-play { display: block; }
+
+/* ---------- Бегущая строка (8.5) ---------- */
+.marquee.is-running .marquee__track {
+  will-change: transform;
+  animation: marquee 40s linear infinite;
+  animation-play-state: paused;
+}
+.marquee.is-running.is-run .marquee__track { animation-play-state: running; }
+.marquee.is-running.is-run:hover .marquee__track,
+.marquee.is-running.is-run:focus-within .marquee__track { animation-play-state: paused; }
+@media (max-width: 1023px) { .marquee.is-running .marquee__track { animation-duration: 30s; } }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+.marquee__pause .i-play { display: none; }
+.marquee__pause[aria-pressed="true"] .i-pause { display: none; }
+.marquee__pause[aria-pressed="true"] .i-play { display: block; }
+
+/* ---------- Появление при прокрутке (8.3) ---------- */
+/* заголовки: открытие снизу маской (текст выезжает из-под края строки) */
+.rt { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+.rt__in { display: block; }
+.rv-title .rt__in { transform: translate3d(0, 110%, 0); transition: transform 500ms var(--ease); }
+.rv-title.is-in .rt__in { transform: none; }
+/* карточки: проявление и подъём, шаг задаёт --rd */
+.rv-card { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 500ms var(--ease) var(--rd, 0ms), transform 500ms var(--ease) var(--rd, 0ms); }
+@media (min-width: 1024px) { .rv-card { transform: translate3d(0, 24px, 0); } }
+.rv-card.is-in { opacity: 1; transform: none; }
+/* отзыв: целиком */
+.rv-fade { opacity: 0; transition: opacity 600ms var(--ease); }
+.rv-fade.is-in { opacity: 1; }
+
+/* ---------- Бирки с ценой качаются при появлении и при листании карусели (8.6) ---------- */
+.tag.is-swing { animation: swing 600ms var(--ease); }
+@keyframes swing {
+  0% { transform: rotate(-4deg); }
+  45% { transform: rotate(-7deg); }
+  100% { transform: rotate(-4deg); }
+}
+
+/* ---------- Свеча в десертах (8.6) ---------- */
+.desserts.is-live .ph--dessert::before { animation: candle 3s ease-in-out infinite alternate; animation-play-state: paused; }
+.desserts.is-live .dessert:nth-child(2) .ph--dessert::before { animation-delay: -1.2s; }
+.desserts.is-live .dessert:nth-child(3) .ph--dessert::before { animation-delay: -2.1s; }
+.desserts.is-live .dessert:nth-child(4) .ph--dessert::before { animation-delay: -.6s; }
+.desserts.is-run .ph--dessert::before { animation-play-state: running; }
+@keyframes candle { from { opacity: .85; } to { opacity: 1; } }
+
+/* ---------- Красная черта вкладок переезжает (8.7) ---------- */
+.tabs--bar .tab[aria-selected="true"]::after { display: none; }
+.tabs__bar {
+  position: absolute; left: 0; top: 0; width: 100px; height: 3px; background: var(--accent);
+  transform-origin: 0 0; pointer-events: none;
+  transition: transform var(--t-base) var(--ease);
+}
+@media (min-width: 1024px) { .tabs--bar { position: relative; } }
+.tabs-ready .menu-panel:not([hidden]) { animation: fade 150ms var(--ease); }
+
+/* ---------- Бургер по слоям: липкая сцена (только при .is-live) ---------- */
+.stack.is-live { padding: 0; height: 260vh; height: 260svh; }
+.stack.is-live .stack__pin {
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h));
+  display: flex; align-items: center; overflow: hidden;
+}
+.stack.is-live .layer { will-change: transform, opacity; }
+.stack.is-live .stack__steps li { color: var(--muted); transition: color var(--t-base) var(--ease); }
+.stack.is-live .stack__steps li.is-done { color: var(--text); }
+.stack.is-live .stack__n { color: inherit; opacity: .7; }
+.stack.is-live .stack__steps li::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--accent);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-base) var(--ease);
+}
+.stack.is-live .stack__steps li.is-on::before { transform: scaleX(1); }
+@media (max-width: 1023px) {
+  /* снизу место под нижнюю полосу с кнопками */
+  .stack.is-live .stack__pin { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .stack.is-live .stack__fig { width: min(100%, 440px, calc((100svh - var(--header-h) - 280px) * 1.25)); }
+}
+@media (min-width: 1024px) {
+  .stack.is-live .stack__steps li::before { right: auto; width: 64px; }
+}
+
+/* ---------- Меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* человек сам нажал «включить» на кнопке огня или строки: возвращаем длительности (глобальное правило в styles.css их обнуляет) */
+  .optin-fire .scene.is-live .fire__layer, .optin-fire .scene.is-live .fire__tongue, .optin-fire .scene.is-live .smoke span {
+    animation-duration: var(--d) !important; animation-iteration-count: infinite !important;
+  }
+  .optin-marquee .marquee.is-running .marquee__track { animation-duration: 40s !important; animation-iteration-count: infinite !important; }
+}
