@@ -4,7 +4,7 @@
   'use strict';
 
   var desktop = window.matchMedia('(min-width: 1024px)');
-  var WA_URL = 'https://wa.me/992934064848';
+  var IG_URL = 'https://ig.me/m/visol__tj';
   // перевод строки на язык сайта (i18n.js); без него строка остаётся русской
   function tr(s) { return window.visolI18n ? window.visolI18n.t(s) : s; }
 
@@ -303,13 +303,26 @@
         if (r[2]) dd.setAttribute('translate', 'no');
         dl.appendChild(dt); dl.appendChild(dd);
       });
-      // Сообщение для WhatsApp гостя на языке сайта. Сайт сам ничего не отправляет и не сохраняет
+      // Сообщение для Instagram гостя на языке сайта. Сайт сам ничего не отправляет и не сохраняет
       var lines = [tr('Здравствуйте! Хочу забронировать столик в Висол.')];
       rows.forEach(function (r) {
         var val = r[2] ? r[1] : tr(r[1]);
         lines.push(tr(r[0]) + ': ' + val);
       });
-      var url = WA_URL + '?text=' + encodeURIComponent(lines.join('\n'));
+      // Instagram не принимает готовый текст в ссылке: копируем текст в буфер и показываем его в окне
+      var msg = lines.join('\n');
+      var url = IG_URL;
+      document.getElementById('book-msg').value = msg;
+      function copyHint(ok) {
+        document.querySelector('[data-copy-ok]').hidden = !ok;
+        document.querySelector('[data-copy-no]').hidden = ok;
+      }
+      copyHint(false);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () { copyHint(true); }, function () { copyHint(false); });
+        }
+      } catch (err) { copyHint(false); }
       var waBtn = document.getElementById('book-wa');
       waBtn.href = url;
 
@@ -369,14 +382,6 @@
     renderGuests();
   }
 
-  /* Ссылки wa.me с готовым текстом ([data-wa-text]): текст на языке сайта, обновляется при переключении RU/TJ */
-  function updateWaLinks() {
-    document.querySelectorAll('[data-wa-text]').forEach(function (a) {
-      a.href = WA_URL + '?text=' + encodeURIComponent(tr(a.getAttribute('data-wa-text')));
-    });
-  }
-  document.addEventListener('visol:lang', updateWaLinks);
-  updateWaLinks();
 
   /* Карта OpenStreetMap: iframe поверх схемы. Видна после загрузки; без JS остаётся схема */
   var map = document.getElementById('map');

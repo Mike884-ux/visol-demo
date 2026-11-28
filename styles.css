@@ -798,8 +798,8 @@ a { color: inherit; }
   .bar.is-shown { opacity: 1; }
 }
 
-/* WhatsApp: зелёные кнопки и иконка. Тёмный текст на зелёном даёт читаемый контраст */
-a[href^="https://wa.me/"] { background: #25D366; color: #0B2415; border-color: #25D366; }
-a[href^="https://wa.me/"]:hover { background: #3BE07B; color: #0B2415; border-color: #3BE07B; }
-a[href^="https://wa.me/"]:active { background: #1FB058; color: #0B2415; border-color: #1FB058; }
-a[href^="https://wa.me/"] .i { color: currentColor; }
+/* Instagram: фирменный градиент у кнопок, которые открывают чат (ig.me) */
+a[href^="https://ig.me/"] { background: linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF); color: #fff; border-color: transparent; }
+a[href^="https://ig.me/"]:hover { background: linear-gradient(45deg, #F58529, #DD2A7B 55%, #8134AF); color: #fff; border-color: transparent; filter: brightness(1.12); }
+a[href^="https://ig.me/"]:active { filter: brightness(.92); }
+a[href^="https://ig.me/"] .i { color: currentColor; }
